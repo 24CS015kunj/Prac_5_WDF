@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events & Profiles</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f8f9fa; }
+    h2 { margin-top: 30px; color: #333; }
+    .card { background: white; padding: 15px; margin: 10px 0; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .buttons { margin: 20px 0; }
+    button { margin: 5px; padding: 8px 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <h2>Events List</h2>
+  <div id="eventsContainer"></div>
+
+  <h2>Student Profiles</h2>
+  <div id="profilesContainer"></div>
+
+  <div class="buttons">
+    <button id="prevBtn" disabled>Previous</button>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    // Sample JSON data
+    const jsonData = `{
+      "events": [
+        {"name": "Tech Fest", "date": "2025-10-05"},
+        {"name": "Sports Meet", "date": "2025-10-15"},
+        {"name": "Cultural Fest", "date": "2025-10-20"}
+      ],
+      "profiles": [
+        {"name": "Alice", "course": "Computer Science"},
+        {"name": "Krish", "course": "Computer Science"},
+        {"name": "Aarav", "course": "Mechanical"},
+        {"name": "Kunj", "course": "Civil"},
+        {"name": "Jon", "course": "AI & ML"}
+      ]
+    }`;
+
+    // Parse JSON
+    const data = JSON.parse(jsonData);
+
+    // Display events
+    function displayEvents() {
+      const container = document.getElementById("eventsContainer");
+      container.innerHTML = "";
+      data.events.forEach(ev => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = `${ev.name} - ${ev.date}`;
+        container.appendChild(div);
+      });
+    }
+
+    // Pagination for profiles
+    const profilesPerPage = 2;
+    let currentPage = 0;
+
+    function displayProfiles() {
+      const container = document.getElementById("profilesContainer");
+      container.innerHTML = "";
+      const start = currentPage * profilesPerPage;
+      const end = start + profilesPerPage;
+      const pageProfiles = data.profiles.slice(start, end);
+
+      pageProfiles.forEach(st => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.textContent = `${st.name} - ${st.course}`;
+        container.appendChild(div);
+      });
+
+      document.getElementById("prevBtn").disabled = currentPage === 0;
+      document.getElementById("nextBtn").disabled = end >= data.profiles.length;
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentPage > 0) currentPage--;
+      displayProfiles();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if ((currentPage + 1) * profilesPerPage < data.profiles.length) currentPage++;
+      displayProfiles();
+    });
+    displayEvents();
+    displayProfiles();
+  </script>
+</body>
+</html>
